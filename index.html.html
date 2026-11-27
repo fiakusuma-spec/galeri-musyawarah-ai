@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeri Virtual & Simulasi AR: Musyawarah Digital dan Etika AI</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f2137;
+      --burgundy: #6b1d2f;
+      --ivory: #faf7f2;
+      --cream: #f1ebe1;
+      --gold: #c99a2e;
+      --text: #1e242b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--ivory); color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--burgundy));
+      color: #fff; padding: 28px 20px; text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header .badge {
+      display: inline-block; background: rgba(201,154,46,0.2); border: 1px solid var(--gold);
+      color: #f8dfa1; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-bottom: 10px;
+    }
+    header h1 { font-size: 1.55rem; max-width: 820px; margin: 0 auto 8px; }
+    header p { font-size: 0.92rem; opacity: 0.9; max-width: 720px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: #fff; border: 2px solid #dcd3c4; border-radius: 12px; padding: 14px 12px;
+      cursor: pointer; text-align: left; transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--navy); color: #fff; border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(15,33,55,0.18);
+    }
+    .tab-btn small { display: block; font-size: 11px; color: var(--gold); font-weight: 700; text-transform: uppercase; }
+    .tab-btn strong { font-size: 0.95rem; display: block; margin-top: 2px; }
+    .panel {
+      display: none; background: #fff; border-radius: 16px; padding: 24px;
+      border: 1px solid #e4dccf; box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+    .panel.active { display: block; }
+    .panel-header { border-left: 4px solid var(--burgundy); padding-left: 14px; margin-bottom: 18px; }
+    .panel-header h2 { color: var(--navy); font-size: 1.25rem; }
+    .poster-frame {
+      background: var(--cream); border: 2px solid #dfd5c5; border-radius: 12px;
+      padding: 12px; text-align: center; margin-bottom: 18px;
+    }
+    .poster-frame img {
+      max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .poster-fallback {
+      padding: 28px; color: #5b5347; font-size: 0.9rem; display: none;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 740px) { .tabs, .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--cream); border-radius: 12px; padding: 16px; border: 1px solid #e0d6c6;
+    }
+    .card h3 { color: var(--burgundy); font-size: 1rem; margin-bottom: 8px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .pill {
+      background: #fff; border: 1.5px solid var(--navy); color: var(--navy);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    }
+    .pill.selected, .pill:hover { background: var(--navy); color: #fff; }
+    .feedback-box {
+      background: #fff; border-left: 4px solid var(--gold); padding: 14px; border-radius: 8px;
+      margin-top: 12px; font-size: 0.92rem;
+    }
+    model-viewer {
+      width: 100%; height: 340px; background: radial-gradient(#243b55, #0f2137);
+      border-radius: 12px; border: 2px solid var(--gold);
+    }
+    .hotspot {
+      background: var(--gold); color: var(--navy); border: 2px solid #fff; border-radius: 20px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .option-btn {
+      display: block; width: 100%; text-align: left; background: #fff;
+      border: 1.5px solid #cfc4b2; padding: 12px 14px; border-radius: 10px;
+      margin-bottom: 10px; cursor: pointer; font-size: 0.92rem; transition: 0.15s;
+    }
+    .option-btn:hover { border-color: var(--burgundy); background: #fdfaf5; }
+    .prompt-box {
+      background: #162436; color: #f4efe6; padding: 14px; border-radius: 10px;
+      font-family: Consolas, monospace; font-size: 0.84rem; margin-top: 10px; white-space: pre-wrap;
+    }
+    .btn-primary {
+      background: var(--burgundy); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; margin-right: 8px;
+    }
+    .btn-secondary {
+      background: var(--navy); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px;
+    }
+    .progress-bar {
+      background: #e5ddd0; border-radius: 20px; height: 10px; overflow: hidden; margin-bottom: 18px;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--burgundy), var(--gold));
+      height: 100%; width: 33%; transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge">MKU Pendidikan Pancasila & Kewarganegaraan • Politeknik Negeri Sriwijaya</span>
+  <h1>Galeri Virtual & Simulasi AR: Musyawarah Digital dan Etika AI dalam Bernegara</h1>
+  <p>Media Pembelajaran Interaktif Berbasis Virtual Gallery, WebAR 3D, dan Simulator Kasus Generative AI (Durasi: 15–20 Menit)</p>
+</header>
+
+<div class="container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Navigasi 3 Titik Interaksi Aktif -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab(0)">
+      <small>Titik Interaksi 1 • VR Gallery</small>
+      <strong>Zona 1: Krisis Ruang Publik & Poster Kasus</strong>
+    </button>
+    <button class="tab-btn" onclick="openTab(1)">
+      <small>Titik Interaksi 2 • 3D & WebAR</small>
+      <strong>Zona 2: Kompas Musyawarah Digital 3D</strong>
+    </button>
+    <button class="tab-btn" onclick="openTab(2)">
+      <small>Titik Interaksi 3 • GenAI Simulator</small>
+      <strong>Zona 3: Uji Keputusan & Generator Kasus AI</strong>
+    </button>
+  </div>
+
+  <!-- ZONA 1: EKSPLORASI POSTER 1 & ANALISIS -->
+  <section class="panel active" id="panel0">
+    <div class="panel-header">
+      <h2>Zona 1 — Ketika Algoritma & Deepfake Menguji Persatuan</h2>
+      <p>Amati poster pameran digital di bawah ini, lalu klik salah satu dimensi analisis untuk membedah dilema ruang publik digital.</p>
+    </div>
+
+    <div class="poster-frame">
+      <img src="poster1.png" alt="Poster 1: Zona Masalah" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="poster-fallback">
+        <strong>[Poster 1: Zona Masalah — Krisis Ruang Publik Digital]</strong><br/>
+        Letakkan file <code>poster1.png</code> di folder yang sama dengan file web ini agar tampil otomatis di bingkai galeri.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pilih Fokus Bedah Kasus (Klik untuk Analisis):</h3>
+      <div class="pill-group">
+        <button class="pill selected" onclick="showZone1(0, this)">1. Fenomena Deepfake & Hoaks AI</button>
+        <button class="pill" onclick="showZone1(1, this)">2. Ruang Gema (Echo Chamber)</button>
+        <button class="pill" onclick="showZone1(2, this)">3. Implikasi Konstitusi & UU PDP/ITE</button>
+      </div>
+      <div class="feedback-box" id="zone1Feedback">
+        <strong>Fenomena Deepfake & Hoaks AI:</strong> Konten sintetis berbasis AI dapat meniru suara dan wajah tokoh publik secara meyakinkan. Tanpa budaya verifikasi (tabayyun digital), mahasiswa mudah terprovokasi menyebarkan misinformasi yang memicu perpecahan sosial.
+      </div>
+      <button class="btn-primary" onclick="openTab(1)">Lanjut ke Zona 2 (Eksplorasi 3D/AR) →</button>
+    </div>
+  </section>
+
+  <!-- ZONA 2: POSTER 2 + SIMULASI OBJEK 3D / AR -->
+  <section class="panel" id="panel1">
+    <div class="panel-header">
+      <h2>Zona 2 — Nilai Lokal: Kompas Musyawarah Mufakat & Tabayyun Digital</h2>
+      <p>Putar model 3D interaktif 360° (atau aktifkan mode AR pada perangkat seluler) dan klik 3 titik anotasi pilar etika digital.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="poster-frame">
+        <img src="poster2.png" alt="Poster 2: Zona Nilai Lokal & AR" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="poster-fallback">
+          <strong>[Poster 2: Zona Nilai Lokal & AR]</strong><br/>
+          Letakkan file <code>poster2.png</code> di folder yang sama dengan file web ini.
+        </div>
+      </div>
+
+      <div>
+        <model-viewer
+          src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          camera-controls
+          auto-rotate
+          alt="Model 3D Interaktif Kompas Etika Digital">
+          <button class="hotspot" slot="hotspot-1" data-position="0 1.6 0.2" data-normal="0 0 1" onclick="showAnnotation(1)">1. Tabayyun</button>
+          <button class="hotspot" slot="hotspot-2" data-position="-0.3 1.1 0.3" data-normal="0 0 1" onclick="showAnnotation(2)">2. Sila ke-4</button>
+          <button class="hotspot" slot="hotspot-3" data-position="0.3 0.8 0.3" data-normal="0 0 1" onclick="showAnnotation(3)">3. Hukum Siber</button>
+        </model-viewer>
+
+        <div class="card" style="margin-top: 14px;">
+          <h3>Anotasi Pilar Etika (Klik Titik pada Model 3D atau Tombol):</h3>
+          <div class="pill-group">
+            <button class="pill selected" onclick="showAnnotation(1)">Pilar 1: Tabayyun Digital</button>
+            <button class="pill" onclick="showAnnotation(2)">Pilar 2: Musyawarah Sila ke-4</button>
+            <button class="pill" onclick="showAnnotation(3)">Pilar 3: Tanggung Jawab Hukum</button>
+          </div>
+          <div class="feedback-box" id="arFeedback">
+            <strong>Pilar 1 — Tabayyun & Verifikasi Sumber:</strong> Sebelum membagikan ulang konten politik, kebijakan kampus, atau isu SARA, periksa keaslian sumber primer dan jejak manipulasi AI.
+          </div>
+          <button class="btn-primary" onclick="openTab(2)">Lanjut ke Zona 3 (Simulator GenAI) →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZONA 3: POSTER 3 + SIMULATOR KEPUTUSAN & PROMPT GENAI -->
+  <section class="panel" id="panel2">
+    <div class="panel-header">
+      <h2>Zona 3 — Simulator Keputusan & Generator Variasi Kasus GenAI</h2>
+      <p>Selesaikan simulasi dilema etika di bawah ini, lalu bangkitkan skenario kasus baru secara otomatis menggunakan Generative AI.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="poster-frame">
+        <img src="poster3.png" alt="Poster 3: Zona Simulasi GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="poster-fallback">
+          <strong>[Poster 3: Zona Simulasi GenAI]</strong><br/>
+          Letakkan file <code>poster3.png</code> di folder yang sama dengan file web ini.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="caseTitle">Skenario Kasus #1: Video Deepfake Kebijakan Kampus</h3>
+        <p id="caseDesc" style="font-size:0.92rem; margin-bottom:12px;">
+          Beredar video berdurasi 20 detik di grup WhatsApp mahasiswa Teknik Kimia yang menampilkan pimpinan institusi mengumumkan penghapusan kuota beasiswa secara sepihak. Suara dan gerak bibir tampak asli, namun tidak ada pengumuman di portal resmi. Apa langkahmu?
+        </p>
+
+        <div id="optionsContainer">
+          <button class="option-btn" onclick="evaluateChoice('A')">
+            <strong>A.</strong> Langsung meneruskan video ke seluruh grup angkatan dengan caption provokatif agar mahasiswa segera aksi.
+          </button>
+          <button class="option-btn" onclick="evaluateChoice('B')">
+            <strong>B.</strong> Menahan distribusi video, mengecek kanal resmi institusi (tabayyun), lalu mengajak diskusi terbuka berbasis data melalui forum perwakilan mahasiswa.
+          </button>
+          <button class="option-btn" onclick="evaluateChoice('C')">
+            <strong>C.</strong> Mengedit ulang video menjadi meme sindiran agar cepat viral tanpa perlu mengonfirmasi kebenarannya.
+          </button>
+        </div>
+
+        <div class="feedback-box" id="simFeedback" style="display:none;"></div>
+
+        <button class="btn-secondary" onclick="nextScenario()">↻ Generate Variasi Kasus Baru</button>
+
+        <div style="margin-top:18px; border-top:1px solid #d5cab8; padding-top:14px;">
+          <h3>Integrasi Fungsional GenAI (Prompt Generator Kasus Adaptif):</h3>
+          <p style="font-size:0.86rem;">Salin <em>structured prompt</em> ini ke Gemini untuk menghasilkan skenario dilema etika AI baru secara otomatis dan menguji argumenmu:</p>
+          <div class="prompt-box" id="aiPrompt">Bertindaklah sebagai Simulator Studi Kasus Pendidikan Pancasila dan Etika Digital untuk mahasiswa Politeknik. Buatkan 1 skenario dilema etika digital/AI baru (terkait deepfake, bias algoritma, atau penyebaran data pribadi di lingkungan kampus teknik/masyarakat lokal) beserta 3 opsi tindakan (A, B, C). Tunggu saya memilih satu opsi terlebih dahulu. Setelah saya menjawab, evaluasi pilihan saya berdasarkan prinsip Musyawarah Mufakat (Sila ke-4 Pancasila), etika komunikasi digital, dan hukum siber di Indonesia, lalu berikan 1 skenario lanjutan dengan tingkat kesulitan lebih tinggi.</div>
+          <button class="btn-primary" onclick="copyPrompt()">Salin Prompt GenAI</button>
+          <a href="https://gemini.google.com/" target="_blank" style="text-decoration:none;">
+            <button class="btn-secondary" type="button">Buka Gemini ↗</button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const progressMap = ['33%', '66%', '100%'];
+  function openTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    document.getElementById('progressFill').style.width = progressMap[idx];
+  }
+
+  const zone1Texts = [
+    "<strong>Fenomena Deepfake & Hoaks AI:</strong> Konten sintetis berbasis AI dapat meniru suara dan wajah tokoh publik secara meyakinkan. Tanpa budaya verifikasi (tabayyun digital), mahasiswa mudah terprovokasi menyebarkan misinformasi yang memicu perpecahan sosial.",
+    "<strong>Ruang Gema (Echo Chamber):</strong> Algoritma media sosial cenderung menyajikan konten yang menguatkan prasangka pengguna. Akibatnya, ruang dialog kritis menyempit dan tradisi musyawarah digantikan oleh perdebatan emosional.",
+    "<strong>Implikasi Konstitusi & Hukum Siber:</strong> Kebebasan berpendapat dalam Pasal 28E UUD 1945 dibatasi oleh penghormatan terhadap hak orang lain (Pasal 28J) serta ketentuan UU ITE dan UU Perlindungan Data Pribadi."
+  ];
+  function showZone1(idx, el) {
+    document.querySelectorAll('#panel0 .pill').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('zone1Feedback').innerHTML = zone1Texts[idx];
+  }
+
+  const arTexts = {
+    1: "<strong>Pilar 1 — Tabayyun & Verifikasi Sumber:</strong> Sebelum membagikan ulang konten politik, kebijakan kampus, atau isu SARA, periksa keaslian sumber primer dan jejak manipulasi AI.",
+    2: "<strong>Pilar 2 — Musyawarah Mufakat (Sila ke-4):</strong> Selesaikan perbedaan pandangan melalui dialog berbasis data yang jernih dan saling menghormati, bukan perundungan massal di kolom komentar.",
+    3: "<strong>Pilar 3 — Tanggung Jawab Hukum & Privasi:</strong> Lindungi data pribadi orang lain saat menggunakan perangkat AI generatif dan hindari fabrikasi konten yang merugikan martabat sesama."
+  };
+  function showAnnotation(num) {
+    document.querySelectorAll('#panel1 .pill').forEach((p, i) => p.classList.toggle('selected', i === num - 1));
+    document.getElementById('arFeedback').innerHTML = arTexts[num];
+  }
+
+  const scenarios = [
+    {
+      title: "Skenario Kasus #1: Video Deepfake Kebijakan Kampus",
+      desc: "Beredar video berdurasi 20 detik di grup WhatsApp mahasiswa Teknik Kimia yang menampilkan pimpinan institusi mengumumkan penghapusan kuota beasiswa secara sepihak. Suara dan gerak bibir tampak asli, namun tidak ada pengumuman di portal resmi. Apa langkahmu?",
+      options: [
+        { key: "A", text: "Langsung meneruskan video ke seluruh grup angkatan dengan caption provokatif agar mahasiswa segera aksi." },
+        { key: "B", text: "Menahan distribusi video, mengecek kanal resmi institusi (tabayyun), lalu mengajak diskusi terbuka berbasis data melalui forum perwakilan mahasiswa." },
+        { key: "C", text: "Mengedit ulang video menjadi meme sindiran agar cepat viral tanpa perlu mengonfirmasi kebenarannya." }
+      ],
+      feedback: {
+        A: "<strong>Kurang Tepat:</strong> Meneruskan konten yang belum terverifikasi mempercepat eskalasi disinformasi dan bertentangan dengan prinsip kehati-hatian serta musyawarah berbasis fakta.",
+        B: "<strong>Tepat (Selaras Sila ke-4 & Etika Digital):</strong> Kamu menerapkan tabayyun digital sebelum bertindak dan mengedepankan saluran musyawarah mufakat yang terverifikasi.",
+        C: "<strong>Kurang Tepat:</strong> Memodifikasi dan menyebarkan ulang konten manipulatif tetap memperluas misinformasi dan berisiko melanggar etika serta ketentuan hukum informasi elektronik."
+      }
+    },
+    {
+      title: "Skenario Kasus #2: Penggunaan Foto Rekan Tanpa Izin di Aplikasi AI",
+      desc: "Untuk tugas presentasi kelompok, seorang teman mengunggah foto wajah anggota kelompok lain ke situs generator wajah AI publik tanpa meminta izin terlebih dahulu agar terlihat lucu. Sikap kewarganegaraan apa yang paling etis?",
+      options: [
+        { key: "A", text: "Membiarkannya karena dianggap hanya candaan antar-mahasiswa di kelas." },
+        { key: "B", text: "Mengingatkan secara santun tentang persetujuan pemilik data pribadi (UU PDP) dan bermusyawarah mengganti ilustrasi dengan aset bebas hak cipta." },
+        { key: "C", text: "Membalas dengan membuat gambar AI serupa milik teman tersebut lalu mengunggahnya ke media sosial." }
+      ],
+      feedback: {
+        A: "<strong>Kurang Tepat:</strong> Data biometrik wajah termasuk data pribadi yang dilindungi; penggunaan tanpa persetujuan mengabaikan hak privasi warga negara.",
+        B: "<strong>Tepat (Selaras Etika AI & UU PDP):</strong> Menghormati hak privasi sesama dan menyelesaikan perbedaan secara dialogis mencerminkan kemanusiaan yang adil dan beradab serta musyawarah.",
+        C: "<strong>Kurang Tepat:</strong> Tindakan balasan justru memperbanyak pelanggaran privasi dan tidak menyelesaikan masalah secara beradab."
+      }
+    }
+  ];
+  let currentScenario = 0;
+
+  function evaluateChoice(key) {
+    const box = document.getElementById('simFeedback');
+    box.style.display = 'block';
+    box.innerHTML = scenarios[currentScenario].feedback[key];
+  }
+
+  function nextScenario() {
+    currentScenario = (currentScenario + 1) % scenarios.length;
+    const sc = scenarios[currentScenario];
+    document.getElementById('caseTitle').textContent = sc.title;
+    document.getElementById('caseDesc').textContent = sc.desc;
+    document.getElementById('simFeedback').style.display = 'none';
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = sc.options.map(o =>
+      `<button class="option-btn" onclick="evaluateChoice('${o.key}')"><strong>${o.key}.</strong> ${o.text}</button>`
+    ).join('');
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('aiPrompt').innerText;
+    navigator.clipboard.writeText(text);
+    alert("Prompt GenAI berhasil disalin! Silakan tempel di Gemini.");
+  }
+</script>
+</body>
+</html>
